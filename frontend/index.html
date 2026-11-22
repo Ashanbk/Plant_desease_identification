@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriShield AI - Plant Disease Identification & Treatment Advisor</title>
+  <!-- Google Fonts & Tailwind CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('diagnose')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+            <i data-lucide="sprout" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="font-display font-bold text-xl text-slate-900 tracking-tight flex items-center gap-1.5">
+              AgriShield <span class="text-brand-600">AI</span>
+            </span>
+            <p class="text-[11px] text-slate-500 font-medium">Easy Plant Disease Doctor</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex items-center space-x-1">
+          <button onclick="switchTab('diagnose')" id="nav-diagnose" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+            <span>Diagnose Plant</span>
+          </button>
+          <button onclick="switchTab('library')" id="nav-library" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Disease Guide</span>
+          </button>
+          <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>Past Scans</span>
+          </button>
+          <button onclick="switchTab('metrics')" id="nav-metrics" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>AI Accuracy</span>
+          </button>
+        </nav>
+
+        <!-- Right Quick Badge -->
+        <div class="flex items-center space-x-3">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+            <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+            MobileNetV2: 94.2% Accuracy
+          </span>
+          <button onclick="openAboutModal()" class="text-slate-500 hover:text-slate-800 p-2 rounded-lg hover:bg-slate-100 transition" title="Project Info">
+            <i data-lucide="info" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Bar -->
+    <div class="md:hidden flex border-t border-slate-200 bg-white px-2 py-1 justify-around text-xs">
+      <button onclick="switchTab('diagnose')" class="p-2 text-slate-600 flex flex-col items-center gap-1">
+        <i data-lucide="scan-line" class="w-4 h-4"></i>
+        <span>Scan</span>
+      </button>
+      <button onclick="switchTab('library')" class="p-2 text-slate-600 flex flex-col items-center gap-1">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Guide</span>
+      </button>
+      <button onclick="switchTab('history')" class="p-2 text-slate-600 flex flex-col items-center gap-1">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        <span>History</span>
+      </button>
+      <button onclick="switchTab('metrics')" class="p-2 text-slate-600 flex flex-col items-center gap-1">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Metrics</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: DIAGNOSE ==================== -->
+    <section id="tab-diagnose" class="tab-pane active space-y-6">
+      
+      <!-- Big Friendly Hero Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-900 via-brand-800 to-teal-800 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 text-emerald-200 border border-white/20">
+            🌱 3-Step Plant Doctor
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-display font-bold tracking-tight">
+            Identify Plant Diseases in Seconds
+          </h1>
+          <p class="text-sm sm:text-base text-emerald-100 leading-relaxed font-light">
+            Upload or take a photo of an infected leaf (Pepper, Potato, or Tomato). The AI analyzes symptoms and gives you step-by-step cures.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Steps Visual Roadmap -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center shrink-0">1</div>
+          <div>
+            <p class="font-bold text-sm text-slate-800">Provide Leaf Photo</p>
+            <p class="text-xs text-slate-500">Upload, camera, or 1-click test</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">2</div>
+          <div>
+            <p class="font-bold text-sm text-slate-800">Instant AI Diagnosis</p>
+            <p class="text-xs text-slate-500">Classifies disease & severity</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">3</div>
+          <div>
+            <p class="font-bold text-sm text-slate-800">Get Treatment Guide</p>
+            <p class="text-xs text-slate-500">Organic & chemical cures</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnostic Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Inputs (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md">
+                STEP 1: SELECT LEAF
+              </span>
+              <span class="text-xs text-slate-400">JPG, PNG, WebP</span>
+            </div>
+
+            <!-- Upload Drop Zone -->
+            <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 hover:bg-brand-50/40 rounded-xl p-6 text-center cursor-pointer transition-all group">
+              <input type="file" id="file-input" accept="image/*" class="hidden">
+              
+              <div id="upload-prompt" class="space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-full bg-brand-100 text-brand-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i data-lucide="upload" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-slate-700">Click to browse or drop photo here</p>
+                  <p class="text-xs text-slate-500 mt-0.5">High-clarity photo of the leaf</p>
+                </div>
+              </div>
+
+              <!-- Preview -->
+              <div id="preview-wrapper" class="hidden relative">
+                <img id="image-preview" src="" alt="Selected Leaf" class="w-full h-52 object-contain rounded-lg bg-black/5 mx-auto">
+                <button type="button" onclick="clearSelectedImage(event)" class="absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-red-600 transition" title="Remove photo">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="openCameraModal()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition shadow-xs">
+                <i data-lucide="camera" class="w-4 h-4 text-slate-600"></i>
+                <span>Use Camera</span>
+              </button>
+              <button id="btn-diagnose" onclick="submitDiagnosis()" disabled class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-md shadow-brand-600/25">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="btn-diagnose-text">Identify Disease</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1-Click Test Samples -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                🧪 1-Click Demo Samples
+              </span>
+              <span class="text-[11px] text-slate-400">Click to test</span>
+            </div>
+            <div id="sample-chips" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <!-- Dynamically filled with leaf thumbnails -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Results & Action Plan (7 Cols) -->
+        <div class="lg:col-span-7">
+
+          <!-- Empty State -->
+          <div id="result-empty" class="h-full min-h-[380px] bg-white rounded-2xl border-2 border-slate-200 border-dashed p-8 flex flex-col items-center justify-center text-center space-y-3">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center text-2xl">
+              🍃
+            </div>
+            <div class="max-w-md space-y-1">
+              <h3 class="font-display font-bold text-lg text-slate-800">Waiting for Leaf Photo...</h3>
+              <p class="text-sm text-slate-500">
+                Choose an image or click a demo sample on the left. The automated diagnosis and step-by-step cure guide will appear right here.
+              </p>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="result-loading" class="hidden h-full min-h-[380px] bg-white rounded-2xl border border-slate-200 p-8 flex flex-col items-center justify-center text-center space-y-4">
+            <div class="w-14 h-14 rounded-full border-4 border-brand-100 border-t-brand-600 animate-spin"></div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-800">Examining Leaf Symptoms...</h3>
+              <p class="text-xs text-slate-500">MobileNetV2 neural network is classifying image</p>
+            </div>
+          </div>
+
+          <!-- Active Diagnosis Result -->
+          <div id="result-container" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+              
+              <!-- Verdict Banner -->
+              <div class="border-b border-slate-100 pb-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <span id="res-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
+                    <span id="res-severity" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 ml-2"></span>
+                    <h2 id="res-condition" class="text-2xl font-display font-bold text-slate-900 mt-2"></h2>
+                    <p id="res-pathogen" class="text-xs text-slate-500 italic"></p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-3xl font-display font-extrabold text-brand-700">
+                      <span id="res-confidence">99</span><span class="text-slate-400 text-lg">%</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Certainty</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top 3 Probability Breakdown -->
+              <div class="space-y-2 pt-1">
+                <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Top Probability Matches:</p>
+                <div id="res-top3-bars" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- Cure & Remedy Tabs -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="border-b border-slate-200 bg-slate-50/70 px-4 flex flex-wrap gap-2">
+                <button onclick="switchSolutionTab('immediate')" id="soltab-immediate" class="sol-tab active py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-brand-600 text-brand-700 flex items-center gap-1.5 transition">
+                  <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                  Immediate First Aid
+                </button>
+                <button onclick="switchSolutionTab('organic')" id="soltab-organic" class="sol-tab py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                  <i data-lucide="leaf" class="w-4 h-4 text-emerald-600"></i>
+                  Organic Remedies
+                </button>
+                <button onclick="switchSolutionTab('chemical')" id="soltab-chemical" class="sol-tab py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                  <i data-lucide="flask-conical" class="w-4 h-4 text-blue-600"></i>
+                  Chemical Sprays
+                </button>
+                <button onclick="switchSolutionTab('prevention')" id="soltab-prevention" class="sol-tab py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                  <i data-lucide="shield" class="w-4 h-4 text-amber-600"></i>
+                  Future Prevention
+                </button>
+              </div>
+
+              <div class="p-6">
+                <!-- Tab: Immediate -->
+                <div id="subtab-immediate" class="sol-pane active space-y-4">
+                  <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2 text-sm">
+                    <p class="font-bold flex items-center gap-2">
+                      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                      What to do today:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                      <li><strong>Prune infected leaves:</strong> Cut off heavily spotted foliage and throw it in a sealed bag. Do not compost it.</li>
+                      <li><strong>Water the roots only:</strong> Avoid wetting the leaves when watering to stop bacterial/fungal spread.</li>
+                    </ul>
+                  </div>
+
+                  <div class="space-y-2">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Visible Symptoms to Confirm:</h4>
+                    <ul id="res-symptoms-list" class="space-y-2 text-sm text-slate-700"></ul>
+                  </div>
+                  <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
+                    <strong>Cause:</strong> <span id="res-cause"></span>
+                  </div>
+                </div>
+
+                <!-- Tab: Organic -->
+                <div id="subtab-organic" class="sol-pane hidden space-y-3">
+                  <p class="text-xs text-slate-500 font-medium">Safe for home gardens and organic farming:</p>
+                  <ul id="res-organic-list" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+
+                <!-- Tab: Chemical -->
+                <div id="subtab-chemical" class="sol-pane hidden space-y-3">
+                  <p class="text-xs text-slate-500 font-medium">For severe agricultural outbreaks:</p>
+                  <ul id="res-chemical-list" class="space-y-2 text-sm text-slate-700"></ul>
+                  <p class="text-xs text-slate-400 italic mt-2">* Always follow safety label instructions and adhere to Pre-Harvest Intervals (PHI).</p>
+                </div>
+
+                <!-- Tab: Prevention -->
+                <div id="subtab-prevention" class="sol-pane hidden space-y-3">
+                  <p class="text-xs text-slate-500 font-medium">Agronomic practices to protect your next harvest:</p>
+                  <ul id="res-prevention-list" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+              </div>
+
+              <!-- Print / Download Footer -->
+              <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Diagnosis logged to SQLite history</span>
+                <button onclick="window.print()" class="text-xs font-bold text-brand-700 hover:bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-200 transition flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  Print Doctor's Prescription
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DISEASE GUIDE ==================== -->
+    <section id="tab-library" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-slate-900">Crop Disease Knowledge Guide</h2>
+          <p class="text-sm text-slate-500">Visual encyclopedia of symptoms and solutions for all 15 conditions</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-500">Crop:</label>
+          <select id="crop-filter" onchange="filterDiseaseLibrary()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+            <option value="all">All Crops (15 Classes)</option>
+            <option value="Pepper">Bell Pepper</option>
+            <option value="Potato">Potato</option>
+            <option value="Tomato">Tomato</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="disease-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PAST SCANS ==================== -->
+    <section id="tab-history" class="tab-pane hidden space-y-6">
+      <div class="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-slate-900">Saved Diagnostic Scans</h2>
+          <p class="text-sm text-slate-500">Locally stored scan logs in SQLite</p>
+        </div>
+        <button onclick="loadScanHistory()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50 flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          Refresh
+        </button>
+      </div>
+
+      <div id="history-stats-row" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Leaf Photo</th>
+                <th class="py-3 px-4">Diagnosis</th>
+                <th class="py-3 px-4">Certainty</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="history-empty-msg" class="p-8 text-center text-slate-400 text-sm hidden">
+          No past scans logged yet. Run a diagnosis above to start tracking history!
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: METRICS ==================== -->
+    <section id="tab-metrics" class="tab-pane hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-1">
+        <h2 class="font-display font-bold text-2xl text-slate-900">AI Model Evaluation & Accuracy</h2>
+        <p class="text-sm text-slate-500">MobileNetV2 Transfer Learning evaluation on held-out test data</p>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-bold uppercase text-slate-400">Overall Accuracy</span>
+          <p id="kpi-acc" class="text-3xl font-display font-extrabold text-brand-600 mt-1">94.2%</p>
+          <span class="text-xs text-slate-500">Held-out test images</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-bold uppercase text-slate-400">Macro F1-Score</span>
+          <p id="kpi-f1" class="text-3xl font-display font-extrabold text-blue-600 mt-1">94.2%</p>
+          <span class="text-xs text-slate-500">Balanced metric</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-bold uppercase text-slate-400">Precision</span>
+          <p id="kpi-prec" class="text-3xl font-display font-extrabold text-purple-600 mt-1">94.4%</p>
+          <span class="text-xs text-slate-500">Exactness metric</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-bold uppercase text-slate-400">Recall</span>
+          <p id="kpi-rec" class="text-3xl font-display font-extrabold text-amber-600 mt-1">94.2%</p>
+          <span class="text-xs text-slate-500">Sensitivity metric</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg text-slate-800">Per-Class Accuracy Breakdown</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                <th class="py-3 px-4">Condition</th>
+                <th class="py-3 px-4">Type</th>
+                <th class="py-3 px-4">Precision</th>
+                <th class="py-3 px-4">Recall</th>
+                <th class="py-3 px-4">F1-Score</th>
+                <th class="py-3 px-4">Test Count</th>
+              </tr>
+            </thead>
+            <tbody id="per-class-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg text-slate-800">Confusion Matrix Heatmap</h3>
+        <div id="confusion-matrix-wrapper" class="overflow-x-auto p-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CAMERA MODAL -->
+  <div id="camera-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-display font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="camera" class="w-5 h-5 text-brand-600"></i>
+          Snap Leaf Photo
+        </h3>
+        <button onclick="closeCameraModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+        <video id="webcam-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <canvas id="webcam-canvas" class="hidden"></canvas>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeCameraModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">Cancel</button>
+        <button type="button" onclick="captureWebcamSnapshot()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center gap-2 shadow-md">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          Take Picture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div id="about-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-display font-bold text-slate-800">About AgriShield AI</h3>
+        <button onclick="closeAboutModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="text-sm text-slate-600 space-y-2 leading-relaxed">
+        <p><strong>Project:</strong> Plant Disease Identification Using Deep Learning and Web-Based Image Classification</p>
+        <p><strong>Institution:</strong> T John Institute of Technology (2026–2027)</p>
+        <p><strong>Model:</strong> MobileNetV2 with Transfer Learning on PlantVillage dataset (15 classes)</p>
+        <p><strong>Tech Stack:</strong> Python, PyTorch, Streamlit, FastAPI, SQLite, Tailwind CSS</p>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeAboutModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <p>© 2026 AgriShield AI — Plant Disease Diagnostic & Remedy Advisor</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

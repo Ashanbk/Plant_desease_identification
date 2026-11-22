@@ -1,0 +1,22 @@
+# Python & Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.tmp/
+tools/
+
+# Large Datasets & Archives (Exceeds GitHub 100MB limit)
+archive.zip
+data/dataset/
+data/scans_history.db
+uploads/*
+!uploads/.gitkeep
+
+# System & IDE files
+.vscode/
+.idea/
+*.log

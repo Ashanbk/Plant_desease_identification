@@ -1,0 +1,89 @@
+/* Custom styles for AgriShield AI */
+
+:root {
+  --brand-green: #16a34a;
+  --brand-dark: #14532d;
+}
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Nav Button States */
+.nav-btn {
+  color: #475569;
+}
+.nav-btn:hover {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+.nav-btn.active {
+  color: #15803d;
+  background-color: #f0fdf4;
+  font-weight: 700;
+}
+
+/* Solution Tabs */
+.sol-tab.active {
+  border-bottom-color: #16a34a;
+  color: #15803d;
+  background-color: #ffffff;
+}
+
+/* Drop Zone Hover Effects */
+#drop-zone.dragover {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+  transform: scale(1.01);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* Confusion Matrix Table */
+.matrix-cell {
+  min-width: 42px;
+  height: 38px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid #e2e8f0;
+}
+
+.matrix-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+
+/* Print Styles */
+@media print {
+  header, footer, #drop-zone, .grid-cols-2, #sample-chips, .sol-tab, button {
+    display: none !important;
+  }
+  #tab-diagnose, #result-container {
+    display: block !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .bg-white {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
