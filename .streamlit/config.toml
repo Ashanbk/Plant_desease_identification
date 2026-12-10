@@ -1,0 +1,30 @@
+[theme]
+base = "light"
+primaryColor = "#15803d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0fdf4"
+textColor = "#14291d"
+linkColor = "#15803d"
+borderColor = "#bbf7d0"
+codeBackgroundColor = "#f0fdf4"
+codeTextColor = "#14532d"
+
+greenColor = "#16a34a"
+greenBackgroundColor = "#dcfce7"
+greenTextColor = "#14532d"
+
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'Space Grotesk':https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap"
+baseFontSize = 15
+baseRadius = "medium"
+buttonRadius = "medium"
+showWidgetBorder = true
+paddingTop = "1.5rem"
+paddingBottom = "2.5rem"
+
+dataframeBorderColor = "#bbf7d0"
+dataframeHeaderBackgroundColor = "#15803d"
+dataframeHeaderTextColor = "#ffffff"
+
+chartCategoricalColors = ["#15803d", "#22c55e", "#0d9488", "#65a30d", "#059669", "#166534", "#84cc16"]
+chartSequentialColors = ["#f0fdf4", "#dcfce7", "#bbf7d0", "#86efac", "#4ade80", "#22c55e", "#16a34a", "#15803d", "#166534", "#14532d"]
