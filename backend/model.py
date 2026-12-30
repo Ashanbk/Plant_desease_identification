@@ -101,7 +101,7 @@ class PlantDiseaseInferenceEngine:
         model = create_model(num_classes=len(self.classes), pretrained=not has_trained)
         if has_trained:
             try:
-                state_dict = torch.load(MODEL_PATH, map_location=self.device)
+                state_dict = torch.load(MODEL_PATH, map_location=self.device, weights_only=True)
                 model.load_state_dict(state_dict)
                 print(f"[ModelEngine] Successfully loaded trained weights from {MODEL_PATH}")
             except Exception as e:

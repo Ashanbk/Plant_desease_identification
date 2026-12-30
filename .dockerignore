@@ -1,0 +1,13 @@
+.venv/
+.git/
+.tmp/
+tools/
+data/
+uploads/*
+!uploads/.gitkeep
+archive.zip
+*.pdf
+*.pptx
+*.docx
+__pycache__/
+*.pyc

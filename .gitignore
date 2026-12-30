@@ -16,7 +16,9 @@ data/scans_history.db
 uploads/*
 !uploads/.gitkeep
 
-# System & IDE files
+# System, Temp & IDE files
 .vscode/
 .idea/
 *.log
+~$*
+
